@@ -1,35 +1,30 @@
 import { Get, Post, Body, Param, Delete, Put } from '@nestjs/common';
 import { Controller } from '@nestjs/common';
 import { UsersService } from './users.service';
-import { User } from './user.entity';
+import { AuthService } from '../auth/auth.service';
 
 @Controller('users')
 export class UsersController {
-    constructor(private readonly usersService: UsersService) {}
+    constructor(
+       private readonly usersService: UsersService,
+       private authService: AuthService,
+      ) {}
 
-    @Post()
+    @Post('singup')
     async create(@Body() body: Partial<[]>) {
-      console.log("Calling Post Request....")
-      console.log("User Body...")
+      console.log("Calling Post Request controller....")
       return await this.usersService.create(body);
     }
+
   
     @Post('login')
-    async login(@Body() body: Partial<[]>) {
-      console.log("Calling Post Request....")
-      console.log("User Body...")
-      let user = await this.usersService.login(body);
-      console.log(user)
-      return user 
+    async login(@Body() body) {
+      console.log("Calling Post Request controller....")
+      let user = await this.authService.validateUser(body.email, body.password);
+      return this.authService.login(user);
       // return await this.usersService.create(body);
     }
   
-
-    @Get()
-    findAll() {
-      console.log("All the userss")
-      return this.usersService.findAll();
-    }
   
     @Get(':id')
     findOne(@Param('id') id: string) {

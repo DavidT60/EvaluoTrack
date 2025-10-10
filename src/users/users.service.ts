@@ -2,7 +2,7 @@ import { Injectable } from '@nestjs/common';
 import { InjectRepository } from '@nestjs/typeorm';
 import { Repository } from 'typeorm';
 import { User } from './user.entity';
-
+import { hashPassword, comparePassword} from '../common/utils/password.util'; 
 
 @Injectable()
 export class UsersService {
@@ -13,32 +13,35 @@ export class UsersService {
   ) {}
 
   async create(user_body: object){
-    console.log(user_body)
-    // inser info data base 
+    console.log("Creating User Information...")
 
-    user_body['username'] = `${user_body}` 
-    user_body['name'] = `${user_body}` 
-    user_body['last_name'] = `${user_body}`
-    user_body['password_hash'] = user_body['password'] 
+    user_body['username'] = `${user_body['email']}` 
+    user_body['password_hash'] =  await hashPassword(user_body['password'])
+
+
+    const keysToKeep = ['username', 'password_hash', 'email'];
+
+     // 1. Find the keys to remove
+    const allKeys = Object.keys(user_body);
+    const keysToRemove = allKeys.filter(key => !keysToKeep.includes(key));
+
+    // 2. Iterate and delete
+    keysToRemove.forEach(key => {
+       delete user_body[key];
+    });
+
     // Create a new User entity instance
     const newUser = this.userRepo.create(user_body);
 
     // Save it in the database
-    return await this.userRepo.save(newUser);
-  }
-
-  async login(user_body: object){
-    // console.log(user_body)
-    // inser info data base 
-
-    return this.userRepo.findOne({ where: { email:user_body['email'] } });
-
+    const user_create = await this.userRepo.save(newUser);
+    console.log(user_create)
+    return user_create
   }
 
 
-  async findAll(){
-    console.log("Call Services...")
-    return 'hello';
+  async findOneUserEmail(email: string): Promise<{}> {
+    return await this.userRepo.findOne({ where: { email:email }});
   }
 
   async findOne(id: string): Promise<[]> {

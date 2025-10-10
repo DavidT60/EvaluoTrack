@@ -6,7 +6,7 @@ import { UsersModule } from './users/users.module';
 import { User } from './users/user.entity';
 import { Permission } from './users/permission.entity';
 import { GroupAccess } from './users/group-access.entity';
-
+import {AuthModule} from './auth/auth.module'
 
 @Module({
   imports: [
@@ -20,7 +20,7 @@ import { GroupAccess } from './users/group-access.entity';
       entities: [User, Permission, GroupAccess],   
       synchronize: true,
     }),
-    UsersModule, 
+    UsersModule, AuthModule
   ],
 })
 export class AppModule {}

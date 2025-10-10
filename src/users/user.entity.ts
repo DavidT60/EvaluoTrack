@@ -6,16 +6,16 @@ export class User {
   @PrimaryGeneratedColumn()
   id: number;
 
-  @Column({ length: 50, nullable: false, unique: false })
+  @Column({ length: 50, nullable: false, unique: true })
   username: string;
 
-  @Column({ length: 100, nullable: false, unique: false })
+  @Column({ length: 100, nullable: true, unique: false })
   name: string;
 
-  @Column({ length: 100, nullable: false, unique: false })
+  @Column({ length: 100, nullable: true, unique: false })
   last_name: string;
 
-  @Column({ length: 256, nullable: false, unique: false })
+  @Column({ length: 256, nullable: false, unique: true })
   email: string;
 
   @Column({ length: 255, nullable: false })
